@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Тест Шульте</title>
+    <style>
+        html, body {
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-image: url('весы0.png');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow-x: hidden;
+        }
+
+        /* Навигация */
+        .fixed-nav {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* Основной контейнер */
+        .main-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 60px;
+        }
+
+        .content-row {
+            flex: 1;
+            overflow-y: auto;
+            max-height: calc(100vh - 120px);
+        }
+
+        /* Стили теста Шульте */
+        .test-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            margin: 10px auto;
+            max-width: 700px;
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .test-cell {
+            aspect-ratio: 1;
+            border: 2px solid #992344;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .test-cell:hover {
+            transform: scale(1.05);
+            background: #e2e8f0;
+        }
+
+        .test-cell.active {
+            background: #48bb78;
+            color: white;
+            border-color: #2f855a;
+        }
+
+        .test-cell.completed {
+            background: #ed8936;
+            color: white;
+            border-color: #dd6b20;
+        }
+
+        .stats-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .timer-display {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #992344;
+        }
+
+        .btn-custom {
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .results-table {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        /* Цвета как в других файлах */
+        .bg-color {
+            background-color: #fcdc50 !important;
+        }
+
+        .bg-colores {
+            background-color: #F2A1CA !important;
+        }
+
+        .text-color {
+            color: #992344;
+        }
+
+        /* Адаптивность */
+        @media (max-height: 700px) {
+            .test-cell {
+                font-size: 1rem;
+            }
+            
+            .timer-display {
+                font-size: 1.5rem;
+            }
+            
+            h1 { font-size: 1.5rem; }
+            h3 { font-size: 1.2rem; }
+        }
+
+        @media (max-height: 600px) {
+            .main-container {
+                padding-top: 50px;
+            }
+            
+            .content-row {
+                max-height: calc(100vh - 100px);
+            }
+            
+            .test-cell {
+                font-size: 0.9rem;
+            }
+            
+            .test-container {
+                padding: 15px;
+                margin: 5px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Навигация -->
+    <div class="fixed-nav">
+        <a href="index.html" class="btn" style="background-color: rgb(255, 209, 220); min-width: 100px;">
+            <span class="fw-bold">Назад</span>
+        </a>
+        <a href="swet.html" class="btn" style="background-color: rgb(252, 220, 80); min-width: 100px;">
+            <span class="fw-bold">Тренажер</span>
+        </a>
+    </div>
+
+    <!-- Основной контейнер -->
+    <div class="main-container">
+        <div class="content-row">
+            <div class="container-fluid h-100">
+                <div class="row h-100 justify-content-center align-items-center">
+                    <div class="col-12 col-lg-10 col-xl-8">
+                        <div class="test-container">
+                            <!-- Заголовок и описание -->
+                            <div class="text-center mb-4">
+                                <h1 class="text-color mb-2">Тест Шульте</h1>
+                                <p class="lead text-dark mb-0">
+                                    Найдите и кликайте числа по порядку от 1 до 25 как можно быстрее!
+                                </p>
+                            </div>
+
+                            <!-- Статистика -->
+                            <div class="stats-panel">
+                                <div class="row text-center">
+                                    <div class="col-md-4 mb-3 mb-md-0">
+                                        <h5 class="text-color">Время</h5>
+                                        <div class="timer-display" id="timer">00.00</div>
+                                    </div>
+                                    <div class="col-md-4 mb-3 mb-md-0">
+                                        <h5 class="text-color">Текущее число</h5>
+                                        <div class="h3 text-color" id="currentNumber">1</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <h5 class="text-color">Попытка</h5>
+                                        <div class="h4 text-color" id="attemptCount">1</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Игровая сетка -->
+                            <div class="test-grid" id="testGrid">
+                                <!-- Ячейки будут сгенерированы JavaScript -->
+                            </div>
+
+                            <!-- Управление -->
+                            <div class="text-center mt-4">
+                                <button class="btn bg-color text-color me-3 px-4 py-2 fw-bold" onclick="startGame()">
+                                    Начать игру
+                                </button>
+                                <button class="btn bg-colores text-color px-4 py-2 fw-bold" onclick="resetGame()">
+                                    Сбросить
+                                </button>
+                            </div>
+
+                            <!-- Результаты -->
+                            <div class="results-table mt-4" id="resultsTable" style="display: none;">
+                                <h4 class="text-color mb-3 text-center">Ваши результаты</h4>
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover">
+                                        <thead>
+                                            <tr class="text-color">
+                                                <th>Попытка</th>
+                                                <th>Время</th>
+                                                <th>Дата</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="resultsBody">
+                                            <!-- Результаты будут добавлены сюда -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="text-center">
+                                    <button class="btn btn-outline-danger btn-sm" onclick="clearResults()">
+                                        Очистить историю
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Инструкция -->
+                            <div class="mt-4 p-3 rounded">
+                                <h5 class="text-color">Инструкция:</h5>
+                                <ul class="mb-0 text-dark">
+                                    <li>Нажмите "Начать игру" для старта</li>
+                                    <li>Кликайте числа по порядку от 1 до 25</li>
+                                    <li>Старайтесь пройти тест как можно быстрее</li>
+                                    <li>Результаты сохраняются автоматически</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Игровые переменные
+        let startTime;
+        let timerInterval;
+        let currentNumber = 1;
+        let isGameRunning = false;
+        let attemptCount = 1;
+        let results = [];
+
+        // Загрузка результатов из localStorage
+        function loadResults() {
+            const savedResults = localStorage.getItem('schulteResults');
+            if (savedResults) {
+                results = JSON.parse(savedResults);
+            }
+        }
+
+        // Сохранение результатов в localStorage
+        function saveResults() {
+            localStorage.setItem('schulteResults', JSON.stringify(results));
+        }
+
+        // Генерация сетки Шульте
+        function generateGrid() {
+            const grid = document.getElementById('testGrid');
+            grid.innerHTML = '';
+
+            // Создаем массив чисел от 1 до 25 и перемешиваем
+            const numbers = Array.from({ length: 25 }, (_, i) => i + 1);
+            shuffleArray(numbers);
+
+            numbers.forEach(number => {
+                const cell = document.createElement('div');
+                cell.className = 'test-cell';
+                cell.textContent = number;
+                cell.onclick = () => handleCellClick(cell, number);
+                grid.appendChild(cell);
+            });
+        }
+
+        // Перемешивание массива (алгоритм Фишера-Йетса)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Обработка клика по ячейке
+        function handleCellClick(cell, number) {
+            if (!isGameRunning || number !== currentNumber) return;
+
+            cell.classList.add('active');
+            setTimeout(() => {
+                cell.classList.remove('active');
+                cell.classList.add('completed');
+            }, 200);
+
+            currentNumber++;
+            document.getElementById('currentNumber').textContent = currentNumber;
+
+            // Проверка завершения игры
+            if (currentNumber > 25) {
+                endGame();
+            }
+        }
+
+        // Запуск игры
+        function startGame() {
+            if (isGameRunning) return;
+
+            isGameRunning = true;
+            currentNumber = 1;
+            startTime = Date.now();
+
+            document.getElementById('currentNumber').textContent = currentNumber;
+            document.getElementById('attemptCount').textContent = attemptCount;
+
+            generateGrid();
+            startTimer();
+        }
+
+        // Запуск таймера
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 10);
+        }
+
+        // Обновление таймера
+        function updateTimer() {
+            const currentTime = Date.now();
+            const elapsedTime = (currentTime - startTime) / 1000;
+            document.getElementById('timer').textContent = elapsedTime.toFixed(2);
+        }
+
+        // Завершение игры
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+
+            const endTime = Date.now();
+            const totalTime = ((endTime - startTime) / 1000).toFixed(2);
+
+            // Сохраняем результат
+            const result = {
+                attempt: attemptCount,
+                time: totalTime,
+                date: new Date().toLocaleString()
+            };
+
+            results.push(result);
+            saveResults();
+
+            // Показываем результат с оценкой
+            let rating = '';
+            let ratingClass = '';
+            
+            if (totalTime < 30) {
+                rating = 'Отлично!';
+                ratingClass = 'text-success';
+            } else if (totalTime < 45) {
+                rating = 'Хорошо!';
+                ratingClass = 'text-primary';
+            } else if (totalTime < 60) {
+                rating = 'Нормально';
+                ratingClass = 'text-warning';
+            } else {
+                rating = 'Можно лучше';
+                ratingClass = 'text-danger';
+            }
+            
+            alert(`Поздравляем!\nВы завершили тест за ${totalTime} секунд!\n\nОценка: ${rating}`);
+
+            attemptCount++;
+            showResults();
+        }
+
+        // Сброс игры
+        function resetGame() {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            currentNumber = 1;
+
+            document.getElementById('timer').textContent = '00.00';
+            document.getElementById('currentNumber').textContent = '1';
+            document.getElementById('testGrid').innerHTML = '';
+        }
+
+        // Показ результатов
+        function showResults() {
+            const resultsBody = document.getElementById('resultsBody');
+            const resultsTable = document.getElementById('resultsTable');
+
+            resultsBody.innerHTML = '';
+            results.forEach(result => {
+                const row = document.createElement('tr');
+                
+                // Определяем цвет для времени
+                let timeClass = '';
+                if (result.time < 30) timeClass = 'text-success';
+                else if (result.time < 45) timeClass = 'text-primary';
+                else if (result.time < 60) timeClass = 'text-warning';
+                else timeClass = 'text-danger';
+                
+                row.innerHTML = `
+                    <td class="fw-bold">${result.attempt}</td>
+                    <td class="${timeClass} fw-bold">${result.time} сек</td>
+                    <td>${result.date}</td>
+                `;
+                resultsBody.appendChild(row);
+            });
+
+            resultsTable.style.display = 'block';
+        }
+
+        // Очистка результатов
+        function clearResults() {
+            if (confirm('Вы уверены, что хотите очистить историю результатов?')) {
+                results = [];
+                saveResults();
+                document.getElementById('resultsBody').innerHTML = '';
+                document.getElementById('resultsTable').style.display = 'none';
+                attemptCount = 1;
+                document.getElementById('attemptCount').textContent = attemptCount;
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function () {
+            loadResults();
+            if (results.length > 0) {
+                showResults();
+                attemptCount = results.length + 1;
+                document.getElementById('attemptCount').textContent = attemptCount;
+            }
+        });
+    </script>
+</body>
+</html>

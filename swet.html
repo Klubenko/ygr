@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru"> <!-- Изменено на ru -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-image: url('весы0.png');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow-x: hidden;
+        }
+        
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .cell {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .cell:hover {
+            transform: scale(1.05);
+        }
+
+        .cell.correct {
+            background-color: #28a745 !important;
+        }
+
+        .cell.incorrect {
+            background-color: #dc3545 !important;
+        }
+
+        .stats {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .bg-color {
+            background-color: #fcdc50 !important;
+        }
+
+        .cell-color {
+            background-color: rgb(255, 209, 220) !important;
+        }
+
+        .text-color {
+            color: #992344;
+        }
+        
+        /* Фиксируем навигацию */
+        .fixed-nav {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        /* Контейнер для игрового поля */
+        .game-container {
+            width: 100%;
+            max-width: 100vw;
+            padding: 0 15px;
+            margin: 0 auto;
+        }
+        
+        /* Сетка 5x6 с адаптивностью */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .game-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+    <title>Когнитивный реактор</title>
+</head>
+
+<body>
+    <!-- Навигация -->
+    <div class="fixed-nav">
+        <a href="index.html" class="btn" style="background-color: rgb(255, 209, 220); min-width: 120px; ">
+            <h5 class="mb-0">Назад</h5>
+        </a>
+        <a href="tabl.html" class="btn" style="background-color: rgb(252, 220, 80); min-width: 120px;">
+            <h5 class="mb-0">Тест</h5>
+        </a>
+    </div>
+
+    <div class="container-fluid p-0 m-0">
+        <div class="row g-0">
+            <!-- Левая колонка - правила -->
+            <div class="col-lg-6 col-12 p-4 p-lg-5 mt-5 mt-lg-0">
+                <div class="text-center text-color">
+                    <h1>Правила</h1>
+                </div>
+                <div class="bg-white rounded p-4 p-lg-5 my-3 text-color">
+                    <h3>Концепция тренажера: "Когнитивный Реактор"</h3>
+                    <h3 class="mt-4">Цель:</h3>
+                    <div class="h5">
+                        <div>Кликай на зеленые ячейки ✔️ → +1 балл</div>
+                        <div>Избегай красные ячейки ❌ → -1 балл</div>
+                        <div>Не трогай желтые ячейки ⚡ → 0 баллов</div>
+                    </div>
+                    <h3 class="mt-4">Как играть:</h3>
+                    <div class="h5">
+                        <div>Нажми кнопку "Играть"</div>
+                        <div>Ячейки меняют цвет каждые 2 секунды</div>
+                        <div>Кликай только на зеленые галочки</div>
+                        <div>Управляй импульсами - не жми наугад!</div>
+                        <div>Набери максимум очков за 60 секунд</div>
+                    </div>
+
+                    <div class="stats mt-4 p-3 rounded text-center">
+                        <div class="mb-2 h2">
+                            <strong>Счет:</strong>
+                            <span id="score" class="text-primary">0</span>
+                        </div>
+                        <div class="mb-2 h2">
+                            <strong>Уровень:</strong>
+                            <span id="level" class="text-success">1</span>
+                        </div>
+                        <div class="h2">
+                            <strong>Время:</strong>
+                            <span id="timer" class="text-danger">60</span> сек
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка - игра -->
+            <div class="col-lg-6 col-12 p-4 p-lg-5">
+                <div class="text-color text-center">
+                    <h1>Игровая зона</h1>
+                </div>
+
+                <div class="bg-color p-4 p-lg-5 rounded text-center my-3">
+                    <button class="btn btn-light btn-lg w-100 w-lg-75 text-dark" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#play">
+                        Играть
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно игры -->
+    <div class="modal fade" id="play">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content bg-color">
+                <div class="modal-header border-warning">
+                    <h3 class="modal-title text-dark">Когнитивный реактор</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                
+                <div class="modal-body p-3 p-md-4">
+                    <div class="container-fluid">
+                        <div class="row mb-4">
+                            <div class="col-12 text-center">
+                                <div class="stats">
+                                    <span class="badge bg-success me-3 fs-5">Счет: <span id="gameScore">0</span></span>
+                                    <span class="badge bg-warning me-3 fs-5">Уровень: <span id="gameLevel">1</span></span>
+                                    <span class="badge bg-danger fs-5">Время: <span id="gameTimer">60</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Игровое поле -->
+                        <div class="row justify-content-center">
+                            <div class="col-12 col-lg-10 col-xl-8">
+                                <div class="game-grid" id="gameGrid">
+                                    <!-- Ячейки будут созданы JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Кнопки управления -->
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-12 col-md-8 col-lg-6">
+                                <div class="d-flex flex-column flex-md-row justify-content-center gap-3">
+                                    <button class="btn btn-danger btn-lg" onclick="resetGame()">
+                                        Сбросить
+                                    </button>
+                                    <button class="btn btn-warning btn-lg" data-bs-dismiss="modal">
+                                        Выйти
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Игровые переменные
+        let score = 0;
+        let level = 1;
+        let timeLeft = 60;
+        let gameInterval;
+        let colorInterval;
+        let isGameRunning = false;
+
+        // Элементы интерфейса
+        const scoreElement = document.getElementById('score');
+        const gameScoreElement = document.getElementById('gameScore');
+        const levelElement = document.getElementById('level');
+        const gameLevelElement = document.getElementById('gameLevel');
+        const timerElement = document.getElementById('timer');
+        const gameTimerElement = document.getElementById('gameTimer');
+
+        // Создание игрового поля
+        function createGameGrid() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 30; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell game-cell cell-color border border-3 border-warning rounded user-select-none';
+                cell.setAttribute('data-index', i);
+                cell.onclick = () => handleCellClick(i);
+                
+                const span = document.createElement('span');
+                span.id = `cell-content-${i}`;
+                span.textContent = '⚡';
+                
+                cell.appendChild(span);
+                grid.appendChild(cell);
+            }
+        }
+
+        // Цвета для ячеек
+        const colors = [
+            { class: 'bg-success', points: 1, text: '✔️' },
+            { class: 'bg-danger', points: -1, text: '❌' },
+            { class: 'bg-warning', points: 0, text: '⚡' }
+        ];
+
+        let isClickBlocked = false;
+
+        // Функция обработки клика
+        function handleCellClick(cellIndex) {
+            if (!isGameRunning || isClickBlocked) return;
+
+            isClickBlocked = true;
+
+            const cells = document.querySelectorAll('.cell');
+            const cell = cells[cellIndex];
+            const currentColorClass = getCurrentColorClass(cell);
+
+            if (currentColorClass === 'bg-success') {
+                score += 1;
+                cell.classList.add('correct');
+                setTimeout(() => cell.classList.remove('correct'), 300);
+            } else if (currentColorClass === 'bg-danger') {
+                score -= 1;
+                cell.classList.add('incorrect');
+                setTimeout(() => cell.classList.remove('incorrect'), 300);
+            }
+
+            updateScore();
+
+            setTimeout(() => { isClickBlocked = false; }, 300);
+        }
+
+        // Получение текущего цвета ячейки
+        function getCurrentColorClass(cell) {
+            if (cell.classList.contains('bg-success')) return 'bg-success';
+            if (cell.classList.contains('bg-danger')) return 'bg-danger';
+            if (cell.classList.contains('bg-warning')) return 'bg-warning';
+            return '';
+        }
+
+        // Обновление счета
+        function updateScore() {
+            scoreElement.textContent = score;
+            gameScoreElement.textContent = score;
+
+            const newLevel = Math.floor(score / 5) + 1;
+            if (newLevel !== level) {
+                level = newLevel;
+                levelElement.textContent = level;
+                gameLevelElement.textContent = level;
+            }
+        }
+
+        // Смена цветов
+        function changeColors() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.classList.remove('bg-success', 'bg-danger', 'bg-warning', 'correct', 'incorrect');
+
+                const random = Math.random();
+                let color;
+
+                if (random < 0.4) {
+                    color = colors[1];
+                } else if (random < 0.8) {
+                    color = colors[2];
+                } else {
+                    color = colors[0];
+                }
+
+                cell.classList.add(color.class);
+                const span = cell.querySelector('span');
+                if (span) span.textContent = color.text;
+            });
+        }
+
+        // Таймер
+        function updateTimer() {
+            timeLeft--;
+            timerElement.textContent = timeLeft;
+            gameTimerElement.textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }
+
+        // Начало игры
+        function startGame() {
+            score = 0;
+            level = 1;
+            timeLeft = 60;
+            isGameRunning = true;
+
+            updateScore();
+            createGameGrid();
+
+            gameInterval = setInterval(updateTimer, 1000);
+            colorInterval = setInterval(changeColors, 2000);
+
+            changeColors();
+        }
+
+        // Сброс игры
+        function resetGame() {
+            clearInterval(gameInterval);
+            clearInterval(colorInterval);
+            startGame();
+        }
+
+        // Завершение игры
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(gameInterval);
+            clearInterval(colorInterval);
+            
+            let rating = 'Низкий';
+            if (score >= 11 && score <= 13) rating = 'Средний';
+            if (score >= 14) rating = 'Высокий';
+            
+            alert(`Игра окончена!\nВаш счет: ${score}\nВаш уровень: ${level}\n\nРейтинг: ${rating}`);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            createGameGrid();
+            updateScore();
+        });
+
+        // Обработчики модального окна
+        document.getElementById('play').addEventListener('shown.bs.modal', startGame);
+        document.getElementById('play').addEventListener('hidden.bs.modal', function() {
+            isGameRunning = false;
+            clearInterval(gameInterval);
+            clearInterval(colorInterval);
+        });
+    </script>
+</body>
+</html>
